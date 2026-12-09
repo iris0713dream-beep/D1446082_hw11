@@ -1,0 +1,259 @@
+# === 共用設定 ===
+raw_id = input("請輸入完整學號（預設 D1446082）: ").strip().upper()
+if raw_id == "":
+    raw_id = "D1446082"
+student_id = raw_id
+tail = student_id[-3:]
+S = int(tail)
+
+CPA_LIMIT = 200  # [若題目有指定 CPA 門檻公式或數值，請依題目修改]
+
+# [填入 Colab 資料格的五支廣告素材資料，每筆含 id, impressions, clicks, spend, orders]
+base_ads = [
+    {"code": "A", "impressions": 0, "clicks": 0, "spend": 0, "orders": 0},
+    # 其餘 B, C, D, E 依 Colab 資料格的 S 算式填入
+]
+
+tests = [
+    ("測試一", 0.02),
+    ("測試二", 0.025),
+]
+
+for test_name, CTR_MIN in tests:
+    print("========================================")
+    print("學號:", student_id, "| 測試:", test_name, "| CTR_MIN:", CTR_MIN)
+    print("----------------------------------------")
+
+    for ad in base_ads:
+        ad_id = student_id + "-" + ad["code"]
+        impressions = ad["impressions"]
+        clicks = ad["clicks"]
+        spend = ad["spend"]
+        orders = ad["orders"]
+
+        if impressions == 0:
+            ctr = None
+        else:
+            ctr = clicks / impressions
+
+        if orders == 0:
+            cpa = None
+        else:
+            cpa = spend / orders
+
+        # 優先順序：1. 尚無曝光 2. 加碼 3. 改落地頁 4. 換素材
+        if impressions == 0:
+            decision = "尚無曝光"
+        elif ctr is not None and ctr >= CTR_MIN and (orders > 0 and cpa <= CPA_LIMIT):
+            decision = "加碼"
+        elif ctr is not None and ctr >= CTR_MIN:
+            decision = "改落地頁"
+        else:
+            decision = "換素材"
+
+        print(
+            "素材:", ad_id,
+            "| CTR:", ctr,
+            "| CPA:", cpa,
+            "| 決策:", decision
+        )
+
+
+        # === 共用設定 ===
+raw_id = input("請輸入完整學號（預設 D1446082）: ").strip().upper()
+if raw_id == "":
+    raw_id = "D1446082"
+student_id = raw_id
+tail = student_id[-3:]
+S = int(tail)
+
+# [填入 Colab 資料格的初始預算與名單資料]
+# 每筆建議包含: {"id": student_id + "-A", "cost": ..., "unsubscribed": False}
+INITIAL_BUDGET = 0
+raw_contacts = []
+
+test_cases = [
+    ("測試一", 3),
+    ("測試二", 4),
+]
+
+for test_name, MAX_SENDS in test_cases:
+    remaining = INITIAL_BUDGET
+    sent_ids = []
+    sent_count = 0
+    idx = 0
+    checked_count = 0
+    total_count = len(raw_contacts)
+
+    print("========================================")
+    print("學號:", student_id, "| 測試:", test_name, "| MAX_SENDS:", MAX_SENDS)
+    print("----------------------------------------")
+
+    while idx < total_count:
+        if sent_count >= MAX_SENDS:
+            break
+
+        person = raw_contacts[idx]
+        cid = person["id"]
+        cost = person["cost"]
+        unsub = person["unsubscribed"]
+        before_budget = remaining
+        checked_count += 1
+
+        if cid in sent_ids:
+            status = "重複"
+            idx += 1
+            print(
+                "ID:", cid,
+                "| 狀態:", status,
+                "| 處理前預算:", before_budget,
+                "| 處理後預算:", remaining,
+                "| 成功人數:", sent_count
+            )
+            continue
+
+        if unsub:
+            status = "已退訂"
+            idx += 1
+            print(
+                "ID:", cid,
+                "| 狀態:", status,
+                "| 處理前預算:", before_budget,
+                "| 處理後預算:", remaining,
+                "| 成功人數:", sent_count
+            )
+            continue
+
+        if cost > remaining:
+            status = "預算不足"
+            idx += 1
+            print(
+                "ID:", cid,
+                "| 狀態:", status,
+                "| 處理前預算:", before_budget,
+                "| 處理後預算:", remaining,
+                "| 成功人數:", sent_count
+            )
+            continue
+
+        status = "已發送"
+        remaining -= cost
+        sent_ids.append(cid)
+        sent_count += 1
+        idx += 1
+        print(
+            "ID:", cid,
+            "| 狀態:", status,
+            "| 處理前預算:", before_budget,
+            "| 處理後預算:", remaining,
+            "| 成功人數:", sent_count
+        )
+
+    total_spent = INITIAL_BUDGET - remaining
+    unchecked_count = total_count - checked_count
+
+    print("----------------------------------------")
+    print("成功 ID 清單:", sent_ids)
+    print("總花費:", total_spent)
+    print("剩餘預算:", remaining)
+    print("實際檢查筆數:", checked_count)
+    print("未檢查筆數:", unchecked_count)
+
+
+    # === 共用設定 ===
+raw_id = input("請輸入完整學號（預設 D1446082）: ").strip().upper()
+if raw_id == "":
+    raw_id = "D1446082"
+student_id = raw_id
+tail = student_id[-3:]
+S = int(tail)
+
+# [填入 Colab 資料格的 9 筆 records 資料，每筆含 "id", "visits", "raw_orders"]
+base_records = []
+
+# [依題目規則調整缺漏與範圍條件；以下為常見欄位檢核結構]
+# 狀態類別：有效 / 缺漏 / 格式錯誤 / 範圍錯誤
+runs = [
+    ("測試一", None),
+    ("測試二", 3),
+]
+
+for run_name, r6_visits_override in runs:
+    records = []
+    for item in base_records:
+        copied = {
+            "id": item["id"],
+            "visits": item["visits"],
+            "raw_orders": item["raw_orders"],
+        }
+        records.append(copied)
+
+    if r6_visits_override is not None and len(records) >= 6:
+        records[5]["visits"] = r6_visits_override
+        records[5]["raw_orders"] = "3"
+
+    valid_count = 0
+    missing_count = 0
+    format_err_count = 0
+    range_err_count = 0
+
+    total_visits = 0
+    total_orders = 0
+
+    print("========================================")
+    print("學號:", student_id, "| 測試:", run_name)
+    if len(records) >= 6:
+        print("R6 設定 -> visits:", records[5]["visits"], "| raw_orders:", records[5]["raw_orders"])
+    print("----------------------------------------")
+
+    for rec in records:
+        rec_id = rec["id"]
+        v_raw = rec["visits"]
+        o_raw = rec["raw_orders"]
+
+        # 1. 缺漏判斷（依題目缺漏定義調整，例如 None 或空字串）
+        if v_raw is None or v_raw == "" or o_raw is None or o_raw == "":
+            status = "缺漏"
+            missing_count += 1
+            print("紀錄:", rec_id, "| 狀態:", status)
+            continue
+
+        # 2. 格式轉型判斷
+        try:
+            v_num = int(v_raw)
+            o_num = int(o_raw)
+            # 若原值為 bool（在 Python 中 bool 是 int 子類別），依題目視需要歸類格式錯誤
+            if isinstance(v_raw, bool) or isinstance(o_raw, bool):
+                raise ValueError("bool not allowed")
+        except (ValueError, TypeError):
+            status = "格式錯誤"
+            format_err_count += 1
+            print("紀錄:", rec_id, "| 狀態:", status)
+            continue
+
+        # 3. 範圍判斷（依題目範圍規則調整，例如 visits < 0、orders < 0、orders > visits）
+        if v_num <= 0 or o_num < 0 or o_num > v_num:
+            status = "範圍錯誤"
+            range_err_count += 1
+            print("紀錄:", rec_id, "| 狀態:", status)
+            continue
+
+        # 4. 有效資料
+        status = "有效"
+        valid_count += 1
+        total_visits += v_num
+        total_orders += o_num
+        print("紀錄:", rec_id, "| 狀態:", status, "| visits:", v_num, "| orders:", o_num)
+
+    if total_visits > 0:
+        rate_str = str(total_orders) + "/" + str(total_visits)
+        rate_val = total_orders / total_visits
+    else:
+        rate_str = "0/0"
+        rate_val = 0
+
+    print("----------------------------------------")
+    print("有效 / 缺漏 / 格式錯誤 / 範圍錯誤:", valid_count, "/", missing_count, "/", format_err_count, "/", range_err_count)
+    print("有效總到站人次:", total_visits)
+    print("總兌換次數:", total_orders)
+    print("加總轉換率:", rate_str, "| 小數:", rate_val)
